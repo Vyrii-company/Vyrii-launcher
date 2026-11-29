@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: https://cdn.discordapp.com; style-src 'self'; script-src 'self'">
+  <title></title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Екран завантаження -->
+  <section id="screen-loading" class="screen center">
+    <div class="spinner"></div>
+    <p class="muted" id="loading-text"></p>
+  </section>
+
+  <!-- Екран входу -->
+  <section id="screen-login" class="screen center hidden">
+    <h1 class="logo" data-i18n="brand"></h1>
+    <p class="muted" data-i18n="login.subtitle"></p>
+    <button id="btn-login" class="btn discord" data-i18n="login.button"></button>
+    <p id="login-hint" class="muted small hidden" data-i18n="login.hint"></p>
+    <p id="login-error" class="error"></p>
+  </section>
+
+  <!-- Головний екран -->
+  <section id="screen-main" class="screen hidden">
+    <div id="notice" class="notice hidden"></div>
+    <header>
+      <h1 class="logo small-logo" data-i18n="brand"></h1>
+      <div class="user">
+        <button id="btn-profile" class="user-btn" data-i18n-title="header.profile">
+          <canvas id="user-face" class="avatar face" width="40" height="40"></canvas>
+          <div>
+            <div id="user-nick" class="nick"></div>
+            <div id="user-discord" class="muted small"></div>
+          </div>
+        </button>
+        <button id="btn-settings" class="btn gray small-btn" data-i18n-title="header.settings">⚙</button>
+        <button id="btn-logout" class="btn gray small-btn" data-i18n="header.logout"></button>
+      </div>
+    </header>
+
+    <main>
+      <aside id="server-list"></aside>
+
+      <div id="server-details">
+        <h2 id="srv-name"></h2>
+        <p id="srv-desc" class="muted"></p>
+        <div class="tags">
+          <span id="srv-version" class="tag"></span>
+          <span id="srv-loader" class="tag"></span>
+        </div>
+
+        <div id="srv-maint" class="maint hidden">
+          <b data-i18n="maint.title"></b>
+          <p id="srv-maint-text"></p>
+          <p id="srv-maint-admin" class="small hidden" data-i18n="maint.admin"></p>
+        </div>
+
+        <div id="srv-players" class="players hidden">
+          <div id="srv-players-title" class="muted small"></div>
+          <div id="srv-faces" class="faces"></div>
+        </div>
+
+        <div class="play-area">
+          <div id="progress" class="hidden">
+            <div class="progress-text"><span id="progress-stage"></span><span id="progress-count"></span></div>
+            <div class="bar"><div id="progress-fill"></div></div>
+          </div>
+          <p id="play-error" class="error"></p>
+          <div class="row">
+            <button id="btn-server-settings" class="btn gray icon-btn" data-i18n-title="srv.button">⚙</button>
+            <button id="btn-play" class="btn play" data-i18n="play.button"></button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Профіль -->
+  <div id="profile" class="modal hidden">
+    <div class="modal-card profile-card">
+      <button id="btn-profile-close" class="close" data-i18n-title="common.close">✕</button>
+      <div class="profile-grid">
+        <div class="profile-left">
+          <canvas id="profile-body" class="body-preview" data-i18n-title="profile.rotateHint"></canvas>
+          <p class="muted small hint" data-i18n="profile.rotateHint"></p>
+          <p id="skin-defaults-hint" class="muted small hint hidden" data-i18n="profile.defaultsHint"></p>
+          <div class="model-switch">
+            <label><input type="radio" name="model" value="classic" checked> <span data-i18n="profile.classic"></span></label>
+            <label><input type="radio" name="model" value="slim"> <span data-i18n="profile.slim"></span></label>
+          </div>
+          <button id="btn-skin-upload" class="btn" data-i18n="profile.upload"></button>
+          <button id="btn-skin-reset" class="btn gray hidden" data-i18n="profile.reset"></button>
+          <input id="skin-file" type="file" accept="image/png" class="hidden">
+          <p id="skin-msg" class="error small"></p>
+        </div>
+
+        <div class="profile-right">
+          <div class="profile-head">
+            <canvas id="profile-face" class="face big-face" width="96" height="96"></canvas>
+            <div>
+              <h2 id="p-nick"></h2>
+              <span id="p-status" class="badge"></span>
+              <div id="p-presence" class="small presence"></div>
+            </div>
+          </div>
+
+          <div class="info">
+            <div><span class="muted">Discord</span><b id="p-discord"></b></div>
+            <div><span class="muted" data-i18n="profile.registered"></span><b id="p-registered"></b></div>
+            <div><span class="muted" data-i18n="profile.total"></span><b id="p-total"></b></div>
+          </div>
+
+          <h3 data-i18n="profile.playtimeTitle"></h3>
+          <table>
+            <thead><tr>
+              <th data-i18n="profile.colServer"></th><th data-i18n="profile.colPlayed"></th><th data-i18n="profile.colLast"></th>
+            </tr></thead>
+            <tbody id="p-playtime"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Налаштування -->
+  <div id="settings" class="modal hidden">
+    <div class="modal-card settings-card">
+      <button id="btn-settings-close" class="close" data-i18n-title="common.close">✕</button>
+      <h2 data-i18n="settings.title"></h2>
+
+      <h3 data-i18n="settings.game"></h3>
+      <div class="field">
+        <label for="res" data-i18n="settings.resolution"></label>
+        <div class="row-left">
+          <select id="res">
+            <option value="default" data-i18n="settings.resDefault"></option>
+            <option value="1280x720">1280 × 720</option>
+            <option value="1366x768">1366 × 768</option>
+            <option value="1600x900">1600 × 900</option>
+            <option value="1920x1080">1920 × 1080</option>
+            <option value="2560x1440">2560 × 1440</option>
+            <option value="custom" data-i18n="settings.resCustom"></option>
+          </select>
+          <span id="res-custom" class="hidden">
+            <input id="res-w" type="number" min="640" max="7680" class="num"> ×
+            <input id="res-h" type="number" min="360" max="4320" class="num">
+          </span>
+        </div>
+        <label class="check"><input id="fullscreen" type="checkbox"> <span data-i18n="settings.fullscreen"></span></label>
+      </div>
+
+      <div id="gpu-field" class="field">
+        <label for="gpu" data-i18n="settings.gpu"></label>
+        <select id="gpu">
+          <option value="auto" data-i18n="settings.gpuAuto"></option>
+          <option value="high" data-i18n="settings.gpuHigh"></option>
+          <option value="low" data-i18n="settings.gpuLow"></option>
+        </select>
+        <p class="muted small" data-i18n="settings.gpuHint"></p>
+      </div>
+
+      <h3 data-i18n="settings.files"></h3>
+      <div class="field">
+        <label data-i18n="settings.gameDir"></label>
+        <div id="game-dir" class="path"></div>
+        <p id="game-dir-warn" class="warn small hidden" data-i18n="settings.nonAscii"></p>
+        <p id="game-dir-moving" class="muted small hidden" data-i18n="settings.moving"></p>
+        <p id="game-dir-error" class="error small"></p>
+        <div class="row-left">
+          <button id="btn-dir-change" class="btn gray small-btn" data-i18n="settings.change"></button>
+          <button id="btn-dir-open" class="btn gray small-btn" data-i18n="settings.open"></button>
+          <button id="btn-dir-default" class="btn gray small-btn" data-i18n="settings.resetDir"></button>
+        </div>
+      </div>
+
+      <h3 data-i18n="settings.launcher"></h3>
+      <div class="field">
+        <label for="lang" data-i18n="settings.language"></label>
+        <select id="lang"></select>
+      </div>
+
+      <div class="row">
+        <span id="app-version" class="muted small version"></span>
+        <button id="btn-settings-done" class="btn play small-play" data-i18n="settings.done"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Налаштування сервера -->
+  <div id="srv-settings" class="modal hidden">
+    <div class="modal-card settings-card">
+      <button id="btn-srv-close" class="close" data-i18n-title="common.close">✕</button>
+      <h2 id="srv-settings-title"></h2>
+
+      <div class="field">
+        <label for="srv-mem"><span data-i18n="settings.memory"></span>: <b id="srv-mem-value"></b></label>
+        <input id="srv-mem" type="range" min="0" step="512">
+        <p class="muted small" data-i18n="settings.memoryHint"></p>
+      </div>
+
+      <h3 data-i18n="srv.files"></h3>
+      <div class="field">
+        <div id="srv-path" class="path"></div>
+        <p id="srv-size" class="muted small"></p>
+        <p class="muted small" data-i18n="srv.filesHint"></p>
+        <p id="srv-msg" class="small"></p>
+        <div class="row-left">
+          <button id="btn-srv-open" class="btn gray small-btn" data-i18n="settings.open"></button>
+          <button id="btn-srv-verify" class="btn gray small-btn" data-i18n="srv.verify" data-i18n-title="srv.verifyHint"></button>
+          <button id="btn-srv-delete" class="btn danger small-btn" data-i18n="srv.delete"></button>
+        </div>
+        <p class="muted small" data-i18n="srv.verifyHint"></p>
+      </div>
+
+      <div class="row">
+        <button id="btn-srv-done" class="btn play small-play" data-i18n="settings.done"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Повідомлення про помилку / збій гри -->
+  <div id="alert" class="modal hidden">
+    <div class="modal-card alert-card">
+      <button id="btn-alert-close" class="close" data-i18n-title="common.close">✕</button>
+      <h2 id="alert-title"></h2>
+      <p id="alert-text"></p>
+      <p id="alert-hint" class="muted small"></p>
+      <details id="alert-details" class="hidden">
+        <summary class="muted small" data-i18n="errm.details"></summary>
+        <pre id="alert-detail"></pre>
+      </details>
+      <div id="alert-buttons" class="row-left"></div>
+    </div>
+  </div>
+
+  <!-- Оновлення лаунчера (поверх усього) -->
+  <div id="update" class="update-overlay hidden">
+    <div class="update-card">
+      <div class="spinner"></div>
+      <h2 data-i18n="update.title"></h2>
+      <p id="update-text" class="muted"></p>
+      <div class="bar"><div id="update-fill"></div></div>
+      <p class="muted small" data-i18n="update.hint"></p>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="skin.js"></script>
+  <script src="skin3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
