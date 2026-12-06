@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title></title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Фон: арт вибраного сервера на все вікно -->
+  <div id="bg" class="bg"></div>
+  <div class="shade"></div>
+
+  <!-- Свої кнопки вікна (замість рамки Windows): згорнути, закрити -->
+  <div class="win-controls">
+    <button id="win-min" class="win-btn" data-i18n-title="window.minimize" aria-label="minimize">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6H10"/></svg>
+    </button>
+    <button id="win-close" class="win-btn win-close" data-i18n-title="common.close" aria-label="close">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"/></svg>
+    </button>
+  </div>
+
+  <!-- Екран завантаження: заставка «Вирій» (ластівки летять на світанку до острова зі світовим деревом) -->
+  <section id="screen-loading" class="screen splash" data-drag>
+    <div class="splash-top">
+      <h1 class="logo splash-logo"><svg class="logo-mark" viewBox="33 63 424 315" aria-hidden="true"><path d="M42 376L226 318L369 283L455 228L394 197L321 222L136 65L251 249L199 269L35 283L165 303Z"/></svg><span data-i18n="brand"></span></h1>
+      <p class="splash-tag" data-i18n="loading.tagline"></p>
+    </div>
+    <div class="splash-bottom">
+      <div class="splash-line"><i></i></div>
+      <p class="muted small" id="loading-text"></p>
+    </div>
+  </section>
+
+  <!-- Екран входу — на тій самій заставці -->
+  <section id="screen-login" class="screen splash hidden" data-drag>
+    <div class="splash-top">
+      <h1 class="logo splash-logo"><svg class="logo-mark" viewBox="33 63 424 315" aria-hidden="true"><path d="M42 376L226 318L369 283L455 228L394 197L321 222L136 65L251 249L199 269L35 283L165 303Z"/></svg><span data-i18n="brand"></span></h1>
+      <p class="splash-tag" data-i18n="login.subtitle"></p>
+    </div>
+    <div class="splash-bottom">
+      <button id="btn-login" class="btn discord" data-i18n="login.button"></button>
+      <p id="login-hint" class="muted small hidden" data-i18n="login.hint"></p>
+      <p id="login-error" class="error"></p>
+    </div>
+  </section>
+
+  <!-- Головний екран -->
+  <section id="screen-main" class="screen hidden">
+    <!-- Ліва панель: головна, налаштування -->
+    <nav class="rail" data-drag>
+      <button id="nav-home" class="rail-btn active" data-i18n-title="nav.home" aria-label="home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4L20 10.5V20H14.5V14.5H9.5V20H4Z"/></svg>
+      </button>
+      <button id="nav-settings" class="rail-btn" data-i18n-title="header.settings" aria-label="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5A3.5 3.5 0 1 0 12 8.5ZM19.4 13.5L21 12L19.4 10.5L19.9 8.4L17.8 7.8L17.2 5.7L15.1 6.2L13.6 4.6L12 6.1L10.4 4.6L8.9 6.2L6.8 5.7L6.2 7.8L4.1 8.4L4.6 10.5L3 12L4.6 13.5L4.1 15.6L6.2 16.2L6.8 18.3L8.9 17.8L10.4 19.4L12 17.9L13.6 19.4L15.1 17.8L17.2 18.3L17.8 16.2L19.9 15.6Z"/></svg>
+      </button>
+      <!-- Унизу панелі: мій профіль (лише обличчя скіна) -->
+      <button id="btn-profile" class="rail-btn rail-profile" data-i18n-title="header.profile" aria-label="profile">
+        <canvas id="user-face" class="face" width="40" height="40"></canvas>
+      </button>
+    </nav>
+
+    <div class="main-col">
+      <header data-drag>
+        <div class="brand"><svg class="logo-mark" viewBox="33 63 424 315" aria-hidden="true"><path d="M42 376L226 318L369 283L455 228L394 197L321 222L136 65L251 249L199 269L35 283L165 303Z"/></svg><span data-i18n="brand"></span></div>
+        <div id="notice" class="notice hidden"></div>
+      </header>
+
+      <!-- Головна: вибраний сервер і кнопка «Грати» -->
+      <div id="page-home" class="page">
+        <div id="server-details">
+          <div id="srv-state" class="state"></div>
+          <h2 id="srv-name"></h2>
+          <p class="desc"><span id="srv-desc"></span> <span class="ver"><span id="srv-loader"></span> <span id="srv-version"></span></span></p>
+          <div id="srv-maint" class="maint hidden">
+            <b data-i18n="maint.title"></b>
+            <p id="srv-maint-text"></p>
+            <p id="srv-maint-admin" class="small hidden" data-i18n="maint.admin"></p>
+          </div>
+          <p id="news" class="news hidden"><span class="dot"></span><span data-i18n="news.new"></span> <a id="news-link" href="#"></a><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2H2V10H10V7M7 2H10V5M10 2L5.5 6.5"/></svg></p>
+        </div>
+
+        <footer>
+          <div id="server-list"></div>
+          <div class="play-area">
+            <div id="progress" class="hidden">
+              <div class="progress-text"><span id="progress-stage"></span><span id="progress-count"></span></div>
+              <div class="bar"><div id="progress-fill"></div></div>
+            </div>
+            <p id="play-error" class="error"></p>
+            <div class="row">
+              <div id="srv-players" class="players hidden">
+                <div id="srv-faces" class="faces"></div>
+                <span id="srv-players-title" class="muted"></span>
+              </div>
+              <button id="btn-server-settings" class="icon-round big" data-i18n-title="srv.button" aria-label="server settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+              </button>
+              <button id="btn-play" class="btn play"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1L15 9L1 17Z"/></svg><span id="btn-play-text" data-i18n="play.button"></span></button>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Налаштування лаунчера: групи-панелі, у кожному рядку назва зліва і перемикач справа -->
+      <div id="page-settings" class="page settings-page hidden">
+        <div class="inner">
+          <h2 data-i18n="settings.title"></h2>
+
+          <section class="group">
+            <h3 data-i18n="settings.game"></h3>
+            <div class="panel">
+              <div class="srow">
+                <div class="slabel">
+                  <label for="res" data-i18n="settings.resolution"></label>
+                  <span data-i18n="settings.resolutionHint"></span>
+                </div>
+                <div class="sctl">
+                  <span id="res-custom" class="hidden">
+                    <input id="res-w" type="number" min="640" max="7680" class="num"> ×
+                    <input id="res-h" type="number" min="360" max="4320" class="num">
+                  </span>
+                  <select id="res" class="dd">
+                    <option value="default" data-i18n="settings.resDefault"></option>
+                    <option value="1280x720">1280 × 720</option>
+                    <option value="1366x768">1366 × 768</option>
+                    <option value="1600x900">1600 × 900</option>
+                    <option value="1920x1080">1920 × 1080</option>
+                    <option value="2560x1440">2560 × 1440</option>
+                    <option value="custom" data-i18n="settings.resCustom"></option>
+                  </select>
+                </div>
+              </div>
+              <div class="srow">
+                <div class="slabel"><label for="fullscreen" data-i18n="settings.fullscreen"></label></div>
+                <div class="sctl">
+                  <label class="switch"><input id="fullscreen" type="checkbox"><span></span></label>
+                </div>
+              </div>
+              <div id="gpu-field" class="srow">
+                <div class="slabel">
+                  <span data-i18n="settings.gpu"></span>
+                  <span data-i18n="settings.gpuHint"></span>
+                </div>
+                <div class="sctl">
+                  <div id="gpu" class="seg" role="radiogroup">
+                    <button data-value="auto" role="radio" data-i18n="settings.gpuAutoShort" data-i18n-title="settings.gpuAuto"></button>
+                    <button data-value="high" role="radio" data-i18n="settings.gpuHighShort" data-i18n-title="settings.gpuHigh"></button>
+                    <button data-value="low" role="radio" data-i18n="settings.gpuLowShort" data-i18n-title="settings.gpuLow"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="group">
+            <h3 data-i18n="settings.files"></h3>
+            <div class="panel">
+              <div class="srow col">
+                <div class="slabel"><span data-i18n="settings.gameDir"></span></div>
+                <div class="pathrow">
+                  <div class="pathbox"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25C1.75 3.42 2.42 2.75 3.25 2.75H6.2L7.7 4.25H12.75C13.58 4.25 14.25 4.92 14.25 5.75V11.75C14.25 12.58 13.58 13.25 12.75 13.25H3.25C2.42 13.25 1.75 12.58 1.75 11.75Z"/></svg><span id="game-dir"></span></div>
+                  <button id="btn-dir-open" class="btn ghost small-btn" data-i18n="settings.open"></button>
+                  <button id="btn-dir-default" class="btn ghost small-btn" data-i18n="settings.resetDir"></button>
+                  <button id="btn-dir-change" class="btn outline small-btn" data-i18n="settings.change"></button>
+                </div>
+                <p id="game-dir-warn" class="warn small hidden" data-i18n="settings.nonAscii"></p>
+                <p id="game-dir-moving" class="muted small hidden" data-i18n="settings.moving"></p>
+                <p id="game-dir-error" class="error small"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="group">
+            <h3 data-i18n="settings.launcher"></h3>
+            <div class="panel">
+              <div class="srow">
+                <div class="slabel"><span data-i18n="settings.language"></span></div>
+                <div class="sctl"><div id="lang" class="seg" role="radiogroup"></div></div>
+              </div>
+            </div>
+          </section>
+
+          <p id="app-version" class="foot"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Мить запуску гри: портал у світ сервера (кілька секунд, потім лаунчер ховається) -->
+    <div id="portal" class="portal hidden">
+      <canvas id="portal-canvas" width="88" height="88"></canvas>
+      <h2 id="portal-name"></h2>
+      <p data-i18n="launch.portal"></p>
+      <small data-i18n="launch.portalHint"></small>
+    </div>
+  </section>
+
+  <!-- Профіль -->
+  <div id="profile" class="modal hidden">
+    <div class="modal-card profile-card">
+      <button id="btn-profile-close" class="close" data-i18n-title="common.close">✕</button>
+      <div class="profile-grid">
+        <div class="profile-left">
+          <canvas id="profile-body" class="body-preview" data-i18n-title="profile.rotateHint"></canvas>
+          <p class="muted small hint" data-i18n="profile.rotateHint"></p>
+          <p id="skin-defaults-hint" class="muted small hint hidden" data-i18n="profile.defaultsHint"></p>
+          <div class="model-switch">
+            <label><input type="radio" name="model" value="classic" checked> <span data-i18n="profile.classic"></span></label>
+            <label><input type="radio" name="model" value="slim"> <span data-i18n="profile.slim"></span></label>
+          </div>
+          <button id="btn-skin-upload" class="btn" data-i18n="profile.upload"></button>
+          <button id="btn-skin-reset" class="btn gray hidden" data-i18n="profile.reset"></button>
+          <input id="skin-file" type="file" accept="image/png" class="hidden">
+          <p id="skin-msg" class="error small"></p>
+        </div>
+
+        <div class="profile-right">
+          <div class="profile-head">
+            <canvas id="profile-face" class="face big-face" width="96" height="96"></canvas>
+            <div>
+              <h2 id="p-nick"></h2>
+              <span id="p-status" class="badge"></span>
+              <div id="p-presence" class="small presence"></div>
+            </div>
+          </div>
+
+          <div class="info">
+            <div><span class="muted">Discord</span><b id="p-discord"></b></div>
+            <div><span class="muted" data-i18n="profile.registered"></span><b id="p-registered"></b></div>
+            <div><span class="muted" data-i18n="profile.total"></span><b id="p-total"></b></div>
+          </div>
+
+          <h3 data-i18n="profile.playtimeTitle"></h3>
+          <table>
+            <thead><tr>
+              <th data-i18n="profile.colServer"></th><th data-i18n="profile.colPlayed"></th><th data-i18n="profile.colLast"></th>
+            </tr></thead>
+            <tbody id="p-playtime"></tbody>
+          </table>
+          <div class="row profile-actions">
+            <button id="btn-logout" class="btn gray small-btn" data-i18n="header.logout"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Налаштування збірки (кнопка «⋯» біля «Грати») -->
+  <div id="srv-settings" class="modal hidden">
+    <div class="modal-card srv-card">
+      <button id="btn-srv-close" class="close" data-i18n-title="common.close">✕</button>
+      <div class="srv-head">
+        <div>
+          <h2 id="srv-settings-title"></h2>
+          <p data-i18n="srv.subtitle"></p>
+        </div>
+      </div>
+
+      <section class="group">
+        <h3 data-i18n="settings.game"></h3>
+        <div class="panel">
+          <div class="srow col">
+            <div class="srow-top">
+              <div class="slabel">
+                <label for="srv-mem" data-i18n="settings.memory"></label>
+                <span data-i18n="settings.memoryHint"></span>
+              </div>
+              <b id="srv-mem-value" class="mem-value"></b>
+            </div>
+            <input id="srv-mem" class="mem" type="range" step="512">
+            <div class="mem-scale"><span id="srv-mem-min"></span><span id="srv-mem-max"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3 data-i18n="srv.files"></h3>
+        <div class="panel">
+          <div class="srow col">
+            <div class="srow-top">
+              <div class="slabel"><span data-i18n="srv.folder"></span></div>
+              <span id="srv-size" class="muted small"></span>
+            </div>
+            <div class="pathrow">
+              <div class="pathbox"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25C1.75 3.42 2.42 2.75 3.25 2.75H6.2L7.7 4.25H12.75C13.58 4.25 14.25 4.92 14.25 5.75V11.75C14.25 12.58 13.58 13.25 12.75 13.25H3.25C2.42 13.25 1.75 12.58 1.75 11.75Z"/></svg><span id="srv-path"></span></div>
+              <button id="btn-srv-open" class="btn ghost small-btn" data-i18n="settings.open"></button>
+            </div>
+          </div>
+          <div class="srow">
+            <div class="slabel"><span data-i18n="srv.verify"></span><span data-i18n="srv.verifyHint"></span></div>
+            <div class="sctl"><button id="btn-srv-verify" class="btn outline small-btn" data-i18n="srv.verifyButton"></button></div>
+          </div>
+          <div class="srow">
+            <div class="slabel"><span data-i18n="srv.delete"></span><span data-i18n="srv.deleteHint"></span></div>
+            <div class="sctl"><button id="btn-srv-delete" class="btn danger-outline small-btn" data-i18n="srv.deleteButton"></button></div>
+          </div>
+        </div>
+        <p id="srv-msg" class="small"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Повідомлення про помилку / збій гри -->
+  <div id="alert" class="modal hidden">
+    <div class="modal-card alert-card">
+      <button id="btn-alert-close" class="close" data-i18n-title="common.close">✕</button>
+      <h2 id="alert-title"></h2>
+      <p id="alert-text"></p>
+      <p id="alert-hint" class="muted small"></p>
+      <details id="alert-details" class="hidden">
+        <summary class="muted small" data-i18n="errm.details"></summary>
+        <pre id="alert-detail"></pre>
+      </details>
+      <div id="alert-buttons" class="row-left"></div>
+    </div>
+  </div>
+
+  <!-- Оновлення лаунчера (поверх усього) -->
+  <div id="update" class="update-overlay hidden">
+    <div class="update-card">
+      <div class="spinner"></div>
+      <h2 data-i18n="update.title"></h2>
+      <p id="update-text" class="muted"></p>
+      <div class="bar"><div id="update-fill"></div></div>
+      <p class="muted small" data-i18n="update.hint"></p>
+    </div>
+  </div>
+
+  <script src="bridge.js"></script>
+  <script src="i18n.js"></script>
+  <script src="skin.js"></script>
+  <script src="skin3d.js"></script>
+  <script src="season.js"></script>
+  <script src="portal.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

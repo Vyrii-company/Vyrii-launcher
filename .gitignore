@@ -1,6 +1,12 @@
 node_modules/
-dist/
-release/
+src-tauri/target/
+src-tauri/gen/
+build.log
+
+# authlib-injector is downloaded by scripts/authlib.mjs before each build
+src-tauri/resources/authlib-injector.jar
+
+# Keys and secrets never go to GitHub (only the public update key is allowed)
 *.pem
+!src-tauri/update-key.pem
 .env
-.DS_Store

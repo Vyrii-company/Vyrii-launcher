@@ -1,8 +1,8 @@
 {
-  "name": "vyrii",
-  "version": "26.4.7",
+  "name": "vyrii-rs",
+  "version": "26.4.14",
   "private": true,
-  "description": "Лаунчер Вирій (Vyrii) — мережа модових серверів Minecraft",
+  "description": "Лаунчер Vyrii — мережа модових серверів Minecraft",
   "author": "Vyrii",
   "license": "GPL-3.0-only",
   "homepage": "https://vyrii.net",
@@ -10,60 +10,11 @@
     "type": "git",
     "url": "https://github.com/Vyrii-company/Vyrii-launcher.git"
   },
-  "main": "dist/main/main.js",
   "scripts": {
-    "build": "tsc",
-    "start": "tsc && electron .",
-    "dist": "node scripts/update-key.mjs && tsc && electron-builder --win"
-  },
-  "dependencies": {
-    "electron-updater": "^6.3.9"
+    "dev": "node scripts/authlib.mjs && tauri dev",
+    "build": "node scripts/authlib.mjs && node scripts/update-key.mjs && tauri build"
   },
   "devDependencies": {
-    "@types/node": "^22.13.0",
-    "electron": "^45.5.0",
-    "electron-builder": "^25.1.8",
-    "typescript": "^5.7.3"
-  },
-  "build": {
-    "appId": "net.vyrii.launcher",
-    "productName": "Vyrii",
-    "executableName": "VyriiLauncher",
-    "compression": "maximum",
-    "electronLanguages": [
-      "en-US",
-      "uk"
-    ],
-    "asar": true,
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "files": [
-      "dist/**",
-      "preload/**",
-      "renderer/**",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        "nsis"
-      ]
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "createDesktopShortcut": "always",
-      "createStartMenuShortcut": true,
-      "deleteAppDataOnUninstall": false,
-      "artifactName": "Vyrii.exe",
-      "differentialPackage": false
-    },
-    "publish": [
-      {
-        "provider": "generic",
-        "url": "https://vyrii.net/updates/"
-      }
-    ]
+    "@tauri-apps/cli": "^2"
   }
 }
